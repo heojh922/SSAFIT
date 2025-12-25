@@ -98,7 +98,7 @@ echo 🎉 서버 실행 완료!
 echo ============================================
 echo.
 echo 📍 접속 정보:
-echo   - 백엔드:     http://localhost:8080
+echo   - 백엔드:     http://localhost:8088
 echo   - 프론트엔드:  http://localhost:5173
 echo.
 echo 📝 테스트 계정:

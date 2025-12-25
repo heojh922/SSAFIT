@@ -1,84 +1,99 @@
 <template>
-  <div class="review-management">
-    <h2 class="mb-4">리뷰 관리</h2>
+  <div class="review-management container py-5">
+    <!-- Header Section -->
+    <div class="text-center mb-5">
+      <span class="badge rounded-pill bg-white text-primary mb-3 shadow-sm px-3 py-2 fw-bold">My Reviews</span>
+      <h1 class="display-5 fw-bold mb-3">리뷰 관리</h1>
+      <p class="text-sub lead">내가 작성한 리뷰를 확인하고 관리하세요.</p>
+    </div>
 
-    <div v-if="!isLoggedIn" class="alert alert-warning">
-      <h5>리뷰 관리 기능을 사용하려면 로그인이 필요합니다.</h5>
-      <p class="mb-3">로그인 후 내가 작성한 리뷰를 확인하고 관리할 수 있습니다.</p>
-      <router-link :to="{ path: '/auth', query: { redirect: '/reviews' } }" class="btn btn-primary">로그인하러 가기</router-link>
+    <div v-if="!isLoggedIn" class="text-center py-5">
+      <div class="alert alert-light border-0 shadow-sm rounded-4 d-inline-block p-5">
+        <h5 class="fw-bold mb-3">로그인이 필요합니다</h5>
+        <p class="text-muted mb-4">리뷰를 관리하려면 먼저 로그인해주세요.</p>
+        <router-link :to="{ path: '/auth', query: { redirect: '/reviews' } }" class="btn btn-primary btn-lg rounded-pill px-5">
+          로그인하기
+        </router-link>
+      </div>
     </div>
 
     <div v-else>
       <!-- 내 리뷰 목록 -->
-      <div class="card">
-        <div class="card-header bg-primary text-white">
-          <h5 class="mb-0">내가 작성한 리뷰 ({{ myReviews.length }}개)</h5>
-        </div>
-        <div class="card-body">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold mb-0">
+              <i class="bi bi-chat-square-quote me-2 text-primary"></i>
+              내가 작성한 리뷰 <span class="badge bg-light text-primary rounded-pill ms-2">{{ myReviews.length }}</span>
+            </h5>
+          </div>
+
           <div v-if="loading" class="text-center py-5">
             <div class="spinner-border text-primary" role="status">
               <span class="visually-hidden">Loading...</span>
             </div>
-            <p class="mt-2 text-muted">리뷰를 불러오는 중...</p>
+            <p class="mt-3 text-muted">리뷰를 불러오는 중...</p>
           </div>
 
           <div v-else-if="myReviews.length === 0" class="text-center py-5">
-            <div class="mb-3" style="font-size: 3rem;">📝</div>
-            <h5 class="text-muted">작성한 리뷰가 없습니다.</h5>
-            <p class="text-muted">운동 영상을 보고 첫 리뷰를 작성해보세요!</p>
-            <router-link to="/videos" class="btn btn-primary mt-3">영상 보러가기 →</router-link>
+            <div class="mb-3 opacity-50 display-1">📝</div>
+            <h5 class="fw-bold text-muted">작성한 리뷰가 없습니다.</h5>
+            <p class="text-muted mb-4">운동 영상을 보고 첫 리뷰를 작성해보세요!</p>
+            <router-link to="/videos" class="btn btn-primary rounded-pill px-4">영상 보러가기</router-link>
           </div>
 
           <div v-else class="review-list">
             <div 
               v-for="review in myReviews" 
               :key="review.id" 
-              @click="goToVideo(review.videoId)"
-              class="review-item d-flex border rounded p-3 mb-3">
-              <!-- 썸네일 -->
-              <div class="thumbnail-wrapper me-3">
-                <img 
-                  :src="review.thumbnailUrl || 'https://via.placeholder.com/160x90'" 
-                  :alt="review.videoTitle"
-                  class="thumbnail">
-                <div class="play-overlay">
-                  <span class="play-icon">▶</span>
-                </div>
-              </div>
-              
-              <!-- 리뷰 내용 -->
-              <div class="review-content flex-grow-1">
-                <h6 class="video-title mb-2">
-                  <strong>{{ review.videoTitle || '영상 제목' }}</strong>
-                </h6>
-                
-                <div class="rating mb-2">
-                  <span v-for="star in 5" :key="star" class="star">
-                    {{ star <= review.rating ? '⭐' : '☆' }}
-                  </span>
-                  <span class="text-muted ms-2">({{ review.rating }}점)</span>
+              class="review-item card border-0 bg-light rounded-4 mb-3 p-3 hover-shadow transition-all"
+              @click="goToVideo(review.videoId)">
+              <div class="row g-0 align-items-center">
+                <!-- 썸네일 -->
+                <div class="col-md-3 col-lg-2 mb-3 mb-md-0">
+                  <div class="thumbnail-wrapper rounded-3 overflow-hidden position-relative ratio ratio-16x9">
+                    <img 
+                      :src="review.thumbnailUrl || 'https://via.placeholder.com/160x90'" 
+                      :alt="review.videoTitle"
+                      class="thumbnail object-fit-cover w-100 h-100">
+                    <div class="play-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-25 opacity-0 hover-opacity-100 transition-all">
+                      <i class="bi bi-play-circle-fill text-white display-6"></i>
+                    </div>
+                  </div>
                 </div>
                 
-                <p class="review-text mb-2">{{ review.content }}</p>
-                
-                <div class="review-meta text-muted">
-                  <small>
-                    <span class="me-3">📅 {{ formatDate(review.createdAt) }}</span>
-                    <span v-if="review.updatedAt && review.updatedAt !== review.createdAt">
-                      (수정됨: {{ formatDate(review.updatedAt) }})
+                <!-- 리뷰 내용 -->
+                <div class="col-md-7 col-lg-8 px-md-4">
+                  <h6 class="fw-bold mb-2 text-truncate">{{ review.videoTitle || '영상 제목' }}</h6>
+                  
+                  <div class="rating mb-2 text-warning">
+                    <i v-for="star in 5" :key="star" 
+                       class="bi" 
+                       :class="star <= review.rating ? 'bi-star-fill' : 'bi-star'"></i>
+                    <span class="text-muted ms-2 small fw-medium text-dark">({{ review.rating }}점)</span>
+                  </div>
+                  
+                  <p class="review-text text-muted mb-2 text-truncate-2">{{ review.content }}</p>
+                  
+                  <div class="review-meta text-muted x-small">
+                    <i class="bi bi-clock me-1"></i> {{ formatDate(review.createdAt) }}
+                    <span v-if="review.updatedAt && review.updatedAt !== review.createdAt" class="ms-2">
+                      (수정됨)
                     </span>
-                  </small>
+                  </div>
                 </div>
-              </div>
 
-              <!-- 액션 버튼 -->
-              <div class="action-buttons ms-3">
-                <button @click.stop="editReview(review)" class="btn btn-sm btn-outline-primary mb-2 w-100">
-                  ✏️ 수정
-                </button>
-                <button @click.stop="deleteReview(review.id)" class="btn btn-sm btn-outline-danger w-100">
-                  🗑️ 삭제
-                </button>
+                <!-- 액션 버튼 -->
+                <div class="col-md-2 col-lg-2 mt-3 mt-md-0 text-end">
+                  <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button @click.stop="editReview(review)" class="btn btn-white border shadow-sm rounded-pill btn-sm px-3 hover-primary">
+                      <i class="bi bi-pencil me-1"></i> 수정
+                    </button>
+                    <button @click.stop="deleteReview(review.id)" class="btn btn-white border shadow-sm rounded-pill btn-sm px-3 hover-danger">
+                      <i class="bi bi-trash me-1"></i> 삭제
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -86,37 +101,42 @@
       </div>
 
       <!-- 리뷰 수정 모달 -->
-      <div v-if="editingReview" class="modal-overlay" @click.self="cancelEdit">
-        <div class="modal-content card shadow-lg">
-          <div class="card-header bg-warning text-dark">
-            <h5 class="mb-0">✏️ 리뷰 수정</h5>
-          </div>
-          <div class="card-body bg-white">
-            <div class="mb-3">
-              <label class="form-label fw-bold">영상 제목</label>
-              <p class="form-control-plaintext bg-light p-2 rounded"><strong>{{ editingReview.videoTitle }}</strong></p>
+      <div v-if="editingReview" class="modal-backdrop-custom">
+        <div class="modal-dialog modal-dialog-centered custom-modal-width">
+          <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 p-4 pb-0">
+              <h5 class="modal-title fw-bold">✏️ 리뷰 수정</h5>
+              <button type="button" class="btn-close" @click="cancelEdit"></button>
             </div>
-            <div class="mb-3">
-              <label class="form-label fw-bold">평점</label>
-              <div class="star-rating-edit">
-                <span v-for="star in 5" :key="star" 
-                      @click="editingReview.rating = star"
-                      class="star-input"
-                      :class="{ active: star <= editingReview.rating }">
-                  {{ star <= editingReview.rating ? '⭐' : '☆' }}
-                </span>
+            <div class="modal-body p-4">
+              <div class="mb-4">
+                <label class="form-label fw-bold text-muted small">영상 제목</label>
+                <div class="p-3 bg-light rounded-3 fw-bold text-dark">
+                  {{ editingReview.videoTitle }}
+                </div>
+              </div>
+              
+              <div class="mb-4">
+                <label class="form-label fw-bold text-muted small">평점</label>
+                <div class="star-rating-edit d-flex gap-2 fs-3 text-warning cursor-pointer">
+                  <i v-for="star in 5" :key="star" 
+                     class="bi" 
+                     :class="star <= editingReview.rating ? 'bi-star-fill' : 'bi-star'"
+                     @click="editingReview.rating = star"></i>
+                </div>
+              </div>
+              
+              <div class="mb-4">
+                <label class="form-label fw-bold text-muted small">리뷰 내용</label>
+                <textarea v-model="editingReview.content" 
+                          class="form-control bg-light border-0 rounded-3 p-3" 
+                          rows="5" 
+                          placeholder="리뷰를 작성해주세요"></textarea>
               </div>
             </div>
-            <div class="mb-3">
-              <label class="form-label fw-bold">리뷰 내용</label>
-              <textarea v-model="editingReview.content" 
-                        class="form-control" 
-                        rows="5" 
-                        placeholder="리뷰를 작성해주세요"></textarea>
-            </div>
-            <div class="d-flex gap-2">
-              <button @click="saveEdit" class="btn btn-success flex-grow-1">✅ 저장</button>
-              <button @click="cancelEdit" class="btn btn-secondary flex-grow-1">❌ 취소</button>
+            <div class="modal-footer border-0 pt-0 px-4 pb-4">
+              <button @click="cancelEdit" class="btn btn-light rounded-pill px-4">취소</button>
+              <button @click="saveEdit" class="btn btn-primary rounded-pill px-4">저장하기</button>
             </div>
           </div>
         </div>
@@ -263,195 +283,70 @@ export default {
 
 <style scoped>
 .review-management {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
+  max-width: 1000px;
 }
 
-.review-list {
-  max-height: none;
+.text-sub {
+  color: #6c757d;
+  font-weight: 400;
 }
 
-.review-item {
+.hover-shadow:hover {
+  box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important;
+  transform: translateY(-2px);
+}
+
+.transition-all {
   transition: all 0.3s ease;
-  cursor: pointer;
-  background-color: #f8f9fa;
 }
 
-.review-item:hover {
-  background-color: #e9ecef;
-  transform: translateX(5px);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+.hover-opacity-100:hover {
+  opacity: 1 !important;
 }
 
-.thumbnail-wrapper {
-  position: relative;
-  width: 200px;
-  height: 112px;
-  flex-shrink: 0;
-  overflow: hidden;
-  border-radius: 8px;
-  background-color: #000;
+.hover-primary:hover {
+  background-color: var(--primary-color, #0d6efd) !important;
+  color: white !important;
+  border-color: var(--primary-color, #0d6efd) !important;
 }
 
-.thumbnail {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.hover-danger:hover {
+  background-color: #dc3545 !important;
+  color: white !important;
+  border-color: #dc3545 !important;
 }
 
-.play-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.review-item:hover .play-overlay {
-  opacity: 1;
-}
-
-.play-icon {
-  color: white;
-  font-size: 2rem;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-}
-
-.review-content {
-  min-width: 0;
-}
-
-.video-title {
-  color: #1a1a1a;
-  font-size: 1.1rem;
-  margin: 0;
-}
-
-.rating {
-  font-size: 1rem;
-}
-
-.star {
-  color: #ffc107;
-}
-
-.review-text {
-  color: #495057;
-  line-height: 1.6;
-  word-break: break-word;
+.text-truncate-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.review-meta {
-  font-size: 0.875rem;
+.x-small {
+  font-size: 0.75rem;
 }
 
-.action-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  min-width: 80px;
-}
-
-.action-buttons button {
-  white-space: nowrap;
-}
-
-.star-input {
-  font-size: 1.8rem;
+.cursor-pointer {
   cursor: pointer;
-  margin: 0 5px;
-  transition: transform 0.2s;
-  color: #ddd;
 }
 
-.star-input:hover {
-  transform: scale(1.2);
-}
-
-.star-input.active {
-  color: #ffc107;
-}
-
-.star-rating-edit {
-  padding: 10px;
-  background-color: #f8f9fa;
-  border-radius: 8px;
-  display: inline-block;
-}
-
-.modal-overlay {
+/* Modal Styles */
+.modal-backdrop-custom {
   position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.7);
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1050;
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
-  animation: fadeIn 0.2s;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.modal-content {
-  width: 90%;
+.custom-modal-width {
   max-width: 600px;
-  max-height: 90vh;
-  overflow-y: auto;
-  animation: slideUp 0.3s;
-  border: 3px solid #ffc107;
-}
-
-.modal-content .card-body {
-  background-color: #ffffff !important;
-}
-
-@keyframes slideUp {
-  from { 
-    opacity: 0;
-    transform: translateY(50px);
-  }
-  to { 
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (max-width: 768px) {
-  .thumbnail-wrapper {
-    width: 120px;
-    height: 67px;
-  }
-  
-  .review-item {
-    flex-direction: column;
-  }
-  
-  .action-buttons {
-    flex-direction: row;
-    width: 100%;
-    margin-top: 10px;
-  }
-  
-  .action-buttons button {
-    flex: 1;
-  }
+  width: 90%;
 }
 </style>

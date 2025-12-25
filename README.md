@@ -3,24 +3,27 @@
 > **YouTube 기반 운동 영상 추천 및 리뷰 서비스**  
 > Spring Boot + Vue.js 풀스택 웹 애플리케이션
 
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.1.5-brightgreen.svg)](https://spring.io/projects/spring-boot)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.0-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![Vue.js](https://img.shields.io/badge/Vue.js-3.3.4-4FC08D.svg)](https://vuejs.org/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-blue.svg)](https://www.mysql.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+---
 
 ## 📋 목차
 
 - [프로젝트 소개](#-프로젝트-소개)
 - [주요 기능](#-주요-기능)
-- [**⚡ 빠른 시작 (원클릭 실행)**](#-빠른-시작-windows) ⭐
 - [기술 스택](#-기술-스택)
 - [시스템 아키텍처](#-시스템-아키텍처)
-- [설치 및 실행 (수동)](#-설치-및-실행)
-- [API 문서](#-api-문서)
 - [프로젝트 구조](#-프로젝트-구조)
+- [설치 및 실행](#-설치-및-실행)
+- [API 문서](#-api-문서)
 - [데이터베이스 스키마](#-데이터베이스-스키마)
+- [외부 API 설정](#-외부-api-설정)
 - [화면 구성](#-화면-구성)
-- [개발 팀](#-개발-팀)
+
+---
 
 ## 🎯 프로젝트 소개
 
@@ -35,580 +38,619 @@ SSAFIT은 YouTube 운동 영상을 기반으로 한 **운동 추천 및 리뷰 �
 ### 프로젝트 목표
 - RESTful API 기반 백엔드 개발
 - SPA(Single Page Application) 프론트엔드 구현
-- 완전한 CRUD 기능 구현
+- AI 기반 개인화 운동 추천 시스템
 - 사용자 친화적인 UI/UX 제공
-
-## ⚡ 빠른 시작 (Windows)
-
-### 🚀 원클릭 실행 (가장 간단한 방법!)
-
-```bash
-# 프로젝트 루트 폴더에서 실행
-start.bat
-```
-
-**이 명령어 하나로:**
-- ✅ MySQL 데이터베이스 연결 자동 확인
-- ✅ 백엔드 서버 자동 빌드 및 실행 (최초 실행 시 Maven 빌드)
-- ✅ 프론트엔드 서버 자동 실행 (최초 실행 시 npm install)
-- ✅ 브라우저 자동 실행 (http://localhost:5173)
-
-**필수 요구사항:**
-- Java 17 이상 설치
-- Node.js 16 이상 설치
-- MySQL 8.0 설치 및 실행 (사용자: ssafy, 비밀번호: ssafy)
-- Maven 설치 (선택사항: Maven이 없으면 `install-maven.ps1` 실행)
-
-**처음 실행하는 경우:**
-1. MySQL 서비스 시작: `net start MySQL80`
-2. MySQL에서 `SSAFIT/backend/src/main/resources/schema.sql` 파일을 실행하여 데이터베이스를 생성합니다
-3. (선택) Maven이 설치되지 않은 경우: PowerShell에서 `.\install-maven.ps1` 실행
-4. 프로젝트 루트 폴더에서 `start.bat`를 실행합니다
-
-> 💡 **Tip**: 서버가 실행되면 백엔드와 프론트엔드가 각각 별도 창에서 실행됩니다. 종료하려면 각 창을 닫거나 Ctrl+C를 누르세요.
 
 ---
 
 ## ✨ 주요 기능
 
 ### 🎥 영상 관리
-- ✅ YouTube 영상 검색 및 등록
-- ✅ 부위별 영상 분류 (전신, 상체, 하체, 복부)
-- ✅ 키워드 기반 영상 검색
-- ✅ 인기순/최신순 정렬
-- ✅ YouTube 영상 임베드 재생
+| 기능 | 설명 |
+|------|------|
+| YouTube 영상 검색 | YouTube Data API를 통한 실시간 영상 검색 |
+| 부위별 분류 | 전신, 상체, 하체, 복부 등 부위별 영상 분류 |
+| 키워드 검색 | 운동명, 채널명 기반 검색 |
+| 영상 정렬 | 인기순, 최신순, 조회수순 정렬 |
+| 찜하기 | 관심 영상 저장 및 관리 |
 
 ### 👤 회원 관리
-- ✅ 회원 가입 / 로그인 / 로그아웃
-- ✅ 프로필 조회 및 수정
-- ✅ 세션 기반 인증
-- ✅ 회원 정보 관리
+| 기능 | 설명 |
+|------|------|
+| 회원가입/로그인 | 세션 기반 인증 시스템 |
+| 프로필 관리 | 닉네임, 프로필 이미지, 신체 정보 관리 |
+| 신체 정보 | 키, 몸무게, 나이, 성별 입력 및 BMI 자동 계산 |
+| 관리자 기능 | 회원 목록 조회 및 관리 (ADMIN 권한) |
 
 ### ⭐ 리뷰 시스템
-- ✅ 영상별 리뷰 작성
-- ✅ 평점 시스템 (1-5점)
-- ✅ 리뷰 수정 / 삭제
-- ✅ 사용자별 리뷰 조회
+| 기능 | 설명 |
+|------|------|
+| 리뷰 작성 | 영상별 리뷰 및 평점(1-5점) 등록 |
+| 리뷰 관리 | 내가 작성한 리뷰 수정/삭제 |
+| 평점 통계 | 영상별 평균 평점 및 리뷰 수 표시 |
 
-### 📅 운동 일정 관리
-- ✅ 개인 운동 일정 등록
-- ✅ 달력 기반 일정 관리
-- ✅ 일정 완료 체크
+### 📅 운동 스케줄 관리
+| 기능 | 설명 |
+|------|------|
+| 일정 등록 | 날짜, 운동 종류, 운동 부위, 시간 설정 |
+| 달력 뷰 | 월간/주간 캘린더로 일정 확인 |
+| 완료 체크 | 운동 완료 상태 토글 |
+| 운동 통계 | 운동 기록 기반 분석 및 시각화 |
 
-### 🗺️ 운동 장소 정보
-- ✅ 주변 운동 시설 검색
-- ✅ 장소 정보 등록 및 공유
+### 🗺️ 운동 시설 검색 (네이버 API 연동)
+| 기능 | 설명 |
+|------|------|
+| 지도 표시 | 네이버 지도 API를 통한 지도 렌더링 |
+| 시설 검색 | 헬스장, 수영장, 요가 등 운동 시설 검색 |
+| 현재 위치 | GPS 기반 현재 위치 주변 시설 검색 |
+| 상세 정보 | 시설명, 주소, 전화번호, 영업시간 표시 |
 
-### 🤖 AI 챗봇 비서 (NEW!)
-- ✅ GPT-5 기반 AI 운동 비서
-- ✅ 운동 추천 및 상담
-- ✅ 자연어 기반 장소 검색 ("우리집 근처 수영장 찾아줘")
-- ✅ 자동 스케줄 추가 ("내일 수영 60분 추가해줘")
-- ✅ 페이지 자동 이동 및 기능 실행
-- ✅ 24/7 실시간 대화형 인터페이스
+### 🤖 AI 챗봇 비서 (GPT 기반)
+| 기능 | 설명 |
+|------|------|
+| 운동 추천 | 사용자 신체 정보 기반 맞춤 운동 추천 |
+| 자연어 검색 | "우리집 근처 헬스장 찾아줘" → 지도 페이지 이동 |
+| 스케줄 추가 | "내일 수영 60분 추가해줘" → 자동 일정 등록 |
+| 스케줄 삭제 | "오늘 수영 취소해줘" → 자동 일정 삭제 |
+| 종합 분석 리포트 | BMI 분석, 운동 추천, 신체 밸런스 시각화 |
+
+### 💬 커뮤니티
+| 기능 | 설명 |
+|------|------|
+| 게시글 작성 | 운동 관련 정보 공유 |
+| 댓글 시스템 | 게시글별 댓글 작성/삭제 |
+| 게시글 검색 | 제목, 내용 기반 검색 |
+
+---
 
 ## 🛠 기술 스택
 
 ### Backend
-- **Framework:** Spring Boot 3.1.5
-- **Language:** Java 17
-- **ORM:** Spring Data JPA / Hibernate
-- **Database:** MySQL 8.0
-- **Build Tool:** Maven
-- **API:** RESTful API
+| 기술 | 버전 | 설명 |
+|------|------|------|
+| Spring Boot | 3.5.0 | 메인 프레임워크 |
+| Java | 17 | 프로그래밍 언어 |
+| Spring Data JPA | - | ORM (Hibernate) |
+| Spring WebFlux | - | WebClient (외부 API 호출) |
+| MySQL | 8.0 | 관계형 데이터베이스 |
+| Maven | - | 빌드 도구 |
 
 ### Frontend
-- **Framework:** Vue.js 3.3.4
-- **Router:** Vue Router 4
-- **HTTP Client:** Axios
-- **UI Library:** Bootstrap 5
-- **Build Tool:** Vue CLI
+| 기술 | 버전 | 설명 |
+|------|------|------|
+| Vue.js | 3.3.4 | 프론트엔드 프레임워크 |
+| Vue Router | 4.2.4 | SPA 라우팅 |
+| Pinia | 3.0.4 | 상태 관리 |
+| Axios | 1.5.0 | HTTP 클라이언트 |
+| Bootstrap | 5.3.2 | UI 프레임워크 |
+| Vue CLI | 5.0.8 | 프로젝트 빌드 도구 |
 
-### Development Tools
-- **IDE:** IntelliJ IDEA, VS Code
-- **API Testing:** Postman
-- **Version Control:** Git / GitHub
-- **Database Tool:** MySQL Workbench
+### External APIs
+| API | 용도 |
+|-----|------|
+| YouTube Data API v3 | 운동 영상 검색 |
+| 네이버 클라우드 MAPS API | 지도 표시, Reverse Geocoding |
+| 네이버 개발자 검색 API | 지역 검색 (운동 시설) |
+| OpenAI GPT API (SSAFY GMS) | AI 챗봇 |
+
+---
 
 ## 🏗 시스템 아키텍처
 
 ```
-┌─────────────────┐      HTTP/REST API      ┌──────────────────┐
-│                 │ ◄──────────────────────► │                  │
-│   Vue.js SPA    │                          │  Spring Boot     │
-│   (Frontend)    │                          │  (Backend)       │
-│   Port: 5173    │                          │  Port: 8080      │
-│                 │                          │                  │
-└─────────────────┘                          └────────┬─────────┘
-                                                      │
-                                                      │ JPA/Hibernate
-                                                      │
-                                             ┌────────▼─────────┐
-                                             │                  │
-                                             │  MySQL Database  │
-                                             │  Port: 3306      │
-                                             │                  │
-                                             └──────────────────┘
+┌─────────────────────────────────────────────────────────────────────────┐
+│                              Client (Browser)                            │
+└─────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        Vue.js SPA (Port: 5173)                           │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐       │
+│  │   Home   │ │  Videos  │ │ Schedule │ │    Map   │ │  ChatBot │       │
+│  └──────────┘ └──────────┘ └──────────┘ └──────────┘ └──────────┘       │
+│  ┌──────────────────────────────────────────────────────────────┐       │
+│  │  Pinia Store (auth, video, review, user)                     │       │
+│  └──────────────────────────────────────────────────────────────┘       │
+└─────────────────────────────────────────────────────────────────────────┘
+                                      │ HTTP/REST API
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    Spring Boot Backend (Port: 8080)                      │
+│  ┌──────────────────────────────────────────────────────────────┐       │
+│  │  Controllers                                                  │       │
+│  │  ├─ UserController      ├─ VideoController                   │       │
+│  │  ├─ ReviewController    ├─ ScheduleController                │       │
+│  │  ├─ PlaceController     ├─ WishlistController                │       │
+│  │  ├─ PostController      ├─ CommentController                 │       │
+│  │  └─ ChatGptController                                         │       │
+│  └──────────────────────────────────────────────────────────────┘       │
+│  ┌──────────────────────────────────────────────────────────────┐       │
+│  │  Services                                                     │       │
+│  │  ├─ UserService         ├─ VideoService                      │       │
+│  │  ├─ ReviewService       ├─ ScheduleService                   │       │
+│  │  ├─ PlaceService        ├─ WishlistService                   │       │
+│  │  ├─ PostService         ├─ CommentService                    │       │
+│  │  ├─ ChatGptService      └─ YouTubeApiService                 │       │
+│  └──────────────────────────────────────────────────────────────┘       │
+│  ┌──────────────────────────────────────────────────────────────┐       │
+│  │  JPA Repositories (Spring Data JPA)                          │       │
+│  └──────────────────────────────────────────────────────────────┘       │
+└─────────────────────────────────────────────────────────────────────────┘
+          │                           │                          │
+          ▼                           ▼                          ▼
+┌──────────────────┐     ┌──────────────────┐      ┌──────────────────┐
+│  MySQL Database  │     │  YouTube API     │      │  Naver API       │
+│  (Port: 3306)    │     │  OpenAI GPT API  │      │  (Maps + Search) │
+└──────────────────┘     └──────────────────┘      └──────────────────┘
 ```
-
-### 계층 구조 (Backend)
-```
-Controller Layer  ──►  Service Layer  ──►  Repository Layer  ──►  Database
-    (REST API)         (Business Logic)      (Data Access)         (MySQL)
-```
-
-## 🚀 설치 및 실행
-
-### 🎯 빠른 시작 (Windows)
-
-**가장 간단한 방법: 원클릭 실행** ⚡
-```bash
-# SSAFIT 폴더에서 실행
-start_once.bat
-```
-- 모든 서비스(DB/백엔드/프론트엔드)를 자동으로 실행
-- 브라우저 자동 실행
-- 별도 설정 불필요
 
 ---
 
-### 사전 요구사항
-- **Java:** JDK 17 이상
-- **Node.js:** 16.x 이상 (현재 v24.x 호환)
-- **MySQL:** 8.0 이상 (사용자: ssafy, 비밀번호: ssafy)
-- **Maven:** 자동 설치됨 (`start_once.bat` 실행 시)
+## 📁 프로젝트 구조
 
-> **참고**: `start_once.bat`를 사용하면 Maven이 자동으로 설치되고 모든 서비스가 실행됩니다.
-
-### 1️⃣ 프로젝트 클론
-```bash
-git clone https://github.com/SSAFITD3/SSAFIT.git
-cd SSAFIT/SSAFIT
+```
+SSAFIT/
+├── README.md
+├── start.bat                    # 원클릭 실행 스크립트
+├── install_maven.bat            # Maven 설치 스크립트
+│
+└── SSAFIT/
+    ├── backend/                 # Spring Boot 백엔드
+    │   ├── pom.xml              # Maven 설정
+    │   └── src/
+    │       └── main/
+    │           ├── java/com/ssafy/ssafit/
+    │           │   ├── SsafitApplication.java
+    │           │   ├── config/
+    │           │   │   ├── WebConfig.java        # CORS 설정
+    │           │   │   └── DataInitializer.java  # 초기 데이터 로드
+    │           │   ├── controller/
+    │           │   │   ├── UserController.java
+    │           │   │   ├── VideoController.java
+    │           │   │   ├── ReviewController.java
+    │           │   │   ├── ScheduleController.java
+    │           │   │   ├── PlaceController.java
+    │           │   │   ├── WishlistController.java
+    │           │   │   ├── PostController.java
+    │           │   │   ├── CommentController.java
+    │           │   │   └── ChatGptController.java
+    │           │   ├── service/
+    │           │   │   ├── UserService.java
+    │           │   │   ├── VideoService.java
+    │           │   │   ├── ReviewService.java
+    │           │   │   ├── ScheduleService.java
+    │           │   │   ├── PlaceService.java
+    │           │   │   ├── WishlistService.java
+    │           │   │   ├── PostService.java
+    │           │   │   ├── CommentService.java
+    │           │   │   ├── ChatGptService.java
+    │           │   │   └── YouTubeApiService.java
+    │           │   └── model/
+    │           │       ├── entity/              # JPA 엔티티
+    │           │       │   ├── User.java
+    │           │       │   ├── Video.java
+    │           │       │   ├── Review.java
+    │           │       │   ├── Schedule.java
+    │           │       │   ├── Place.java
+    │           │       │   ├── Wishlist.java
+    │           │       │   ├── Post.java
+    │           │       │   └── Comment.java
+    │           │       ├── dto/                 # 데이터 전송 객체
+    │           │       └── repository/          # JPA 리포지토리
+    │           └── resources/
+    │               ├── application.properties   # 서버 설정
+    │               ├── schema.sql               # DB 스키마
+    │               └── youtube.json             # 초기 영상 데이터
+    │
+    └── frontend/                # Vue.js 프론트엔드
+        ├── package.json
+        ├── vue.config.js
+        ├── public/
+        │   └── index.html
+        └── src/
+            ├── App.vue
+            ├── main.js
+            ├── assets/
+            │   └── css/style.css
+            ├── components/
+            │   └── ChatBot.vue           # AI 챗봇 컴포넌트
+            ├── constants/
+            │   └── exercises.js          # 운동 종류 상수
+            ├── router/
+            │   └── index.js              # 라우터 설정
+            ├── services/
+            │   └── api.js                # API 호출 모듈
+            ├── stores/
+            │   ├── auth.js               # 인증 상태 관리
+            │   ├── user.js
+            │   ├── video.js
+            │   └── review.js
+            └── views/
+                ├── Home.vue              # 메인 페이지
+                ├── Auth.vue              # 로그인/회원가입
+                ├── VideoList.vue         # 영상 목록
+                ├── VideoDetail.vue       # 영상 상세
+                ├── Schedule.vue          # 운동 일정
+                ├── WorkoutStats.vue      # 운동 통계 (AI 리포트)
+                ├── Map.vue               # 운동 시설 지도
+                ├── Community.vue         # 커뮤니티
+                ├── PostCreate.vue        # 게시글 작성
+                ├── PostDetail.vue        # 게시글 상세
+                ├── UserProfile.vue       # 내 프로필
+                ├── PublicProfile.vue     # 공개 프로필
+                ├── MySettings.vue        # 설정
+                ├── UserList.vue          # 회원 목록 (관리자)
+                └── ReviewManagement.vue  # 리뷰 관리
 ```
 
-### 2️⃣ 데이터베이스 설정
-```bash
-# MySQL 접속 (사용자: ssafy, 비밀번호: ssafy)
-mysql -u ssafy -p
+---
 
-# 스키마 파일 실행
-source backend/src/main/resources/schema.sql
+## 🚀 설치 및 실행
+
+### 필수 요구사항
+- **Java 17** 이상
+- **Node.js 16** 이상
+- **MySQL 8.0**
+- **Maven** (선택: `install_maven.bat`으로 자동 설치 가능)
+
+### 1. 데이터베이스 설정
+
+```sql
+-- MySQL 접속 후 실행
+CREATE DATABASE ssafit CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'ssafy'@'localhost' IDENTIFIED BY 'ssafy';
+GRANT ALL PRIVILEGES ON ssafit.* TO 'ssafy'@'localhost';
+FLUSH PRIVILEGES;
+
+-- 스키마 생성 (SSAFIT/backend/src/main/resources/schema.sql 실행)
+USE ssafit;
+SOURCE schema.sql;
 ```
 
-또는 MySQL Workbench에서 `schema.sql` 파일을 직접 실행
+### 2. 원클릭 실행 (권장)
 
-### 3️⃣ 백엔드 실행
-
-**방법 1: Maven 명령어**
 ```bash
-cd backend
+# 프로젝트 루트 폴더에서 실행
+start.bat
+```
+
+**자동 실행 내용:**
+- ✅ MySQL 연결 확인
+- ✅ 백엔드 빌드 및 실행 (port: 8080)
+- ✅ 프론트엔드 실행 (port: 5173)
+- ✅ 브라우저 자동 실행
+
+### 3. 수동 실행
+
+**백엔드 실행:**
+```bash
+cd SSAFIT/backend
 mvn clean install
 mvn spring-boot:run
 ```
 
-**방법 2: IDE에서 실행 (Maven이 없는 경우)**
-- IntelliJ IDEA 또는 Eclipse에서 `backend` 폴더를 엽니다
-- `src/main/java/com/ssafy/ssafit/SsafitApplication.java` 파일을 실행합니다
-
-백엔드 실행 확인: http://localhost:8080/api
-
-### 4️⃣ 프론트엔드 실행
-
-**PowerShell 실행 정책 설정 (Windows, 최초 1회)**
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
-
-**프론트엔드 서버 실행**
+**프론트엔드 실행:**
 ```bash
-cd frontend
-
-# 의존성 설치 (최초 1회)
+cd SSAFIT/frontend
 npm install
-
-# 개발 서버 실행 - 방법 1
 npm run serve
-
-# 개발 서버 실행 - 방법 2 (PowerShell 정책 문제가 있는 경우)
-node node_modules/@vue/cli-service/bin/vue-cli-service.js serve
 ```
 
-프론트엔드 접속: http://localhost:5173
+### 4. 접속 URL
+- **프론트엔드:** http://localhost:5173
+- **백엔드 API:** http://localhost:8080/api
+- **테스트 계정:**
+  - 관리자: `admin` / `123qwe`
+  - 일반 사용자: `user1` / `user123`
+
+---
 
 ## 📡 API 문서
 
-### Base URL
+### 기본 URL
 ```
 http://localhost:8080/api
 ```
 
-### 테스트 계정
-| 구분 | 아이디 | 비밀번호 | 설명 |
-|------|--------|----------|------|
-| 관리자 | admin | 123qwe | 관리자 계정 |
-| 일반 사용자 | user1 | user123 | 일반 사용자 1 |
-| 일반 사용자 | user2 | user123 | 일반 사용자 2 |
+### 주요 엔드포인트
 
-### User API
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/users` | 전체 회원 조회 |
-| GET | `/users/{id}` | 회원 상세 조회 |
-| GET | `/users/username/{username}` | 아이디로 회원 조회 |
-| POST | `/users/signup` | 회원 가입 |
+#### 사용자 (Users)
+| Method | Endpoint | 설명 |
+|--------|----------|------|
+| POST | `/users/register` | 회원가입 |
 | POST | `/users/login` | 로그인 |
 | POST | `/users/logout` | 로그아웃 |
 | GET | `/users/session` | 세션 확인 |
 | GET | `/users/profile/me` | 내 프로필 조회 |
-| PUT | `/users/{id}` | 회원 정보 수정 |
-| DELETE | `/users/{id}` | 회원 탈퇴 |
+| PUT | `/users/profile` | 프로필 수정 |
+| GET | `/users` | 회원 목록 (관리자) |
 
-### Video API
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/videos` | 전체 영상 조회 |
-| GET | `/videos/{id}` | 영상 상세 조회 |
-| GET | `/videos/part/{part}` | 부위별 영상 조회 |
-| GET | `/videos/search?keyword=` | 키워드 검색 |
-| GET | `/videos/popular` | 인기 영상 조회 |
+#### 영상 (Videos)
+| Method | Endpoint | 설명 |
+|--------|----------|------|
+| GET | `/videos` | 영상 목록 |
+| GET | `/videos/{id}` | 영상 상세 |
+| GET | `/videos/search?keyword=` | 영상 검색 |
+| GET | `/videos/part/{part}` | 부위별 영상 |
 | POST | `/videos` | 영상 등록 |
-| PUT | `/videos/{id}` | 영상 수정 |
 | DELETE | `/videos/{id}` | 영상 삭제 |
 
-### Review API
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/reviews` | 전체 리뷰 조회 |
-| GET | `/reviews/{id}` | 리뷰 상세 조회 |
-| GET | `/reviews/video/{videoId}` | 영상별 리뷰 조회 |
+#### 리뷰 (Reviews)
+| Method | Endpoint | 설명 |
+|--------|----------|------|
+| GET | `/reviews/video/{videoId}` | 영상별 리뷰 |
+| GET | `/reviews/user/{userId}` | 사용자별 리뷰 |
 | POST | `/reviews` | 리뷰 작성 |
 | PUT | `/reviews/{id}` | 리뷰 수정 |
 | DELETE | `/reviews/{id}` | 리뷰 삭제 |
 
-### Schedule API
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/schedules` | 전체 일정 조회 |
-| GET | `/schedules/user/{userId}` | 사용자별 일정 조회 |
-| POST | `/schedules` | 일정 등록 |
-| PUT | `/schedules/{id}` | 일정 수정 |
-| DELETE | `/schedules/{id}` | 일정 삭제 |
+#### 스케줄 (Schedules)
+| Method | Endpoint | 설명 |
+|--------|----------|------|
+| GET | `/schedules/user/{userId}` | 사용자 스케줄 |
+| GET | `/schedules/user/{userId}/date/{date}` | 날짜별 스케줄 |
+| POST | `/schedules` | 스케줄 등록 |
+| PUT | `/schedules/{id}` | 스케줄 수정 |
+| PUT | `/schedules/{id}/complete` | 완료 토글 |
+| DELETE | `/schedules/{id}` | 스케줄 삭제 |
 
-### Place API
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/places` | 운동 장소 조회 |
-| POST | `/places` | 장소 등록 |
+#### 장소 (Places)
+| Method | Endpoint | 설명 |
+|--------|----------|------|
+| GET | `/places/naver/search?query=` | 네이버 장소 검색 |
+| GET | `/places/search?keyword=` | DB 장소 검색 |
 
-**총 API 엔드포인트: 29개**
+#### 커뮤니티 (Posts & Comments)
+| Method | Endpoint | 설명 |
+|--------|----------|------|
+| GET | `/posts` | 게시글 목록 |
+| GET | `/posts/{id}` | 게시글 상세 |
+| POST | `/posts` | 게시글 작성 |
+| PUT | `/posts/{id}` | 게시글 수정 |
+| DELETE | `/posts/{id}` | 게시글 삭제 |
+| GET | `/comments/post/{postId}` | 댓글 목록 |
+| POST | `/comments` | 댓글 작성 |
+| DELETE | `/comments/{id}` | 댓글 삭제 |
 
-## 📂 프로젝트 구조
+#### AI 챗봇 (ChatBot)
+| Method | Endpoint | 설명 |
+|--------|----------|------|
+| POST | `/chatbot/chat` | 챗봇 메시지 전송 |
+| GET | `/chatbot/health` | 서비스 상태 확인 |
 
-### Backend
-```
-backend/
-├── src/main/java/com/ssafy/ssafit/
-│   ├── SsafitApplication.java              # 메인 애플리케이션
-│   ├── config/
-│   │   ├── WebConfig.java                  # CORS 설정
-│   │   └── DataInitializer.java            # 초기 데이터 로드
-│   ├── controller/
-│   │   ├── UserController.java             # 회원 API
-│   │   ├── VideoController.java            # 영상 API
-│   │   ├── ReviewController.java           # 리뷰 API
-│   │   ├── ScheduleController.java         # 일정 API
-│   │   └── PlaceController.java            # 장소 API
-│   ├── model/
-│   │   ├── dto/                            # 데이터 전송 객체
-│   │   │   ├── UserDto.java
-│   │   │   ├── VideoDto.java
-│   │   │   ├── ReviewDto.java
-│   │   │   ├── ScheduleDto.java
-│   │   │   ├── PlaceDto.java
-│   │   │   └── LoginDto.java
-│   │   ├── entity/                         # JPA 엔티티
-│   │   │   ├── User.java
-│   │   │   ├── Video.java
-│   │   │   ├── Review.java
-│   │   │   ├── Schedule.java
-│   │   │   └── Place.java
-│   │   └── repository/                     # 데이터 액세스
-│   │       ├── UserRepository.java
-│   │       ├── VideoRepository.java
-│   │       ├── ReviewRepository.java
-│   │       ├── ScheduleRepository.java
-│   │       └── PlaceRepository.java
-│   └── service/                            # 비즈니스 로직
-│       ├── UserService.java
-│       ├── VideoService.java
-│       ├── ReviewService.java
-│       ├── ScheduleService.java
-│       └── PlaceService.java
-└── src/main/resources/
-    ├── application.properties              # 애플리케이션 설정
-    ├── schema.sql                          # DB 스키마
-    └── videos.json                         # 영상 초기 데이터
+**챗봇 요청 형식:**
+```json
+{
+  "message": "내일 수영 60분 추가해줘",
+  "userId": "1",
+  "context": "schedule"
+}
 ```
 
-### Frontend
+**챗봇 응답 형식:**
+```json
+{
+  "response": "내일 수영 60분 스케줄을 추가했습니다!",
+  "action": "SCHEDULE_ADDED",
+  "actionData": {
+    "date": "2025-12-26",
+    "exercise": "수영",
+    "duration": 60
+  }
+}
 ```
-frontend/
-├── public/
-│   └── index.html                          # HTML 템플릿
-├── src/
-│   ├── App.vue                             # 루트 컴포넌트
-│   ├── main.js                             # 애플리케이션 진입점
-│   ├── router/
-│   │   └── index.js                        # 라우팅 설정
-│   ├── services/
-│   │   └── api.js                          # API 서비스 모듈
-│   └── views/                              # 페이지 컴포넌트
-│       ├── Home.vue                        # 메인 홈
-│       ├── Auth.vue                        # 로그인/회원가입
-│       ├── VideoList.vue                   # 영상 목록
-│       ├── VideoDetail.vue                 # 영상 상세
-│       ├── ReviewManagement.vue            # 리뷰 관리
-│       ├── UserList.vue                    # 회원 목록
-│       ├── UserProfile.vue                 # 내 프로필
-│       ├── PublicProfile.vue               # 공개 프로필
-│       ├── MySettings.vue                  # 설정
-│       ├── Schedule.vue                    # 운동 일정
-│       └── Map.vue                         # 장소 지도
-├── package.json                            # 의존성 관리
-├── vue.config.js                           # Vue 설정
-└── jsconfig.json                           # JavaScript 설정
-```
-
-## 💾 데이터베이스 스키마
-
-### ERD 개요
-```
-┌─────────┐       ┌──────────┐       ┌─────────┐
-│  User   │       │  Review  │       │  Video  │
-│─────────│       │──────────│       │─────────│
-│ id (PK) │◄──┐   │ id (PK)  │   ┌──►│ id (PK) │
-│ username│   └───│ user_id  │   │   │youtube_id│
-│ password│       │ video_id │───┘   │ title   │
-│ email   │       │ rating   │       │ part    │
-│ nickname│       │ content  │       │ duration│
-└─────────┘       └──────────┘       └─────────┘
-     │                                      │
-     │            ┌──────────┐              │
-     │            │ Schedule │              │
-     │            │──────────│              │
-     └───────────►│ user_id  │              │
-                  │ video_id │◄─────────────┘
-                  │ date     │
-                  └──────────┘
-```
-
-### 주요 테이블
-
-#### Users (회원)
-- `id`: 회원 고유 ID (PK)
-- `username`: 로그인 아이디 (UNIQUE)
-- `password`: 비밀번호
-- `email`: 이메일 (UNIQUE)
-- `nickname`: 닉네임
-- `phone`: 전화번호
-- `profile_image`: 프로필 이미지 URL
-- `created_at`, `updated_at`: 생성/수정 시간
-
-#### Videos (영상)
-- `id`: 영상 고유 ID (PK)
-- `youtube_id`: YouTube 영상 ID (UNIQUE)
-- `title`: 영상 제목
-- `description`: 영상 설명
-- `channel_name`: 채널명
-- `part`: 운동 부위 (전신/상체/하체/복부)
-- `duration`: 영상 길이 (초)
-- `view_count`: 조회수
-- `like_count`: 좋아요 수
-
-#### Reviews (리뷰)
-- `id`: 리뷰 고유 ID (PK)
-- `video_id`: 영상 ID (FK)
-- `user_id`: 작성자 ID (FK)
-- `rating`: 평점 (1-5)
-- `title`: 리뷰 제목
-- `content`: 리뷰 내용
-
-#### Schedules (운동 일정)
-- `id`: 일정 고유 ID (PK)
-- `user_id`: 사용자 ID (FK)
-- `video_id`: 영상 ID (FK)
-- `schedule_date`: 운동 날짜
-- `completed`: 완료 여부
-
-#### Places (운동 장소)
-- `id`: 장소 고유 ID (PK)
-- `name`: 장소명
-- `address`: 주소
-- `latitude`, `longitude`: 위도/경도
-
-## 🖥 화면 구성
-
-### 주요 페이지
-
-| 페이지 | 라우트 | 설명 |
-|--------|--------|------|
-| 홈 | `/` | 메인 페이지, 서비스 소개 |
-| 로그인/가입 | `/auth` | 회원 인증 페이지 |
-| 영상 목록 | `/videos` | 운동 영상 목록 및 검색 |
-| 영상 상세 | `/videos/:id` | YouTube 영상 재생 및 리뷰 |
-| 리뷰 관리 | `/reviews` | 내가 작성한 리뷰 관리 |
-| 회원 목록 | `/users` | 전체 회원 목록 (관리자) |
-| 내 프로필 | `/profile` | 내 정보 조회/수정 |
-| 공개 프로필 | `/profile/:id` | 다른 사용자 프로필 |
-| 설정 | `/settings` | 계정 설정 |
-| 운동 일정 | `/schedule` | 달력 기반 일정 관리 |
-| 운동 장소 | `/map` | 지도 기반 장소 검색 |
-
-### 주요 기능 화면
-
-#### 1. 영상 검색 및 필터링
-- 부위별 필터 (전신/상체/하체/복부)
-- 키워드 검색
-- 정렬 (인기순/최신순)
-
-#### 2. 영상 상세 페이지
-- YouTube 영상 임베드 재생
-- 영상 정보 표시
-- 리뷰 목록 및 작성
-- 평점 시스템
-
-#### 3. 회원 관리
-- 회원 가입/로그인
-- 프로필 수정
-- 비밀번호 변경
-
-## 📊 프로젝트 통계
-
-| 구분 | 수량 |
-|------|------|
-| 백엔드 Java 파일 | 25개 |
-| 프론트엔드 Vue 파일 | 12개 |
-| 데이터베이스 테이블 | 5개 |
-| REST API 엔드포인트 | 29개 |
-| 총 코드 라인 | ~3,500줄 |
-
-## 🧪 API 테스트 방법
-
-### 테스트 도구
-- **Postman** (권장)
-- **Thunder Client** (VS Code Extension)
-- **cURL** 명령어
-- **브라우저** (GET 요청만 가능)
-
-### 빠른 테스트 예시
-
-**모든 영상 조회:**
-```bash
-curl http://localhost:8080/api/videos
-```
-
-**영상 등록:**
-```bash
-curl -X POST http://localhost:8080/api/videos \
-  -H "Content-Type: application/json" \
-  -d '{
-    "youtubeId": "test123",
-    "title": "테스트 영상",
-    "bodyPart": "전신",
-    "channelName": "테스트 채널"
-  }'
-```
-
-**리뷰 작성:**
-```bash
-curl -X POST http://localhost:8080/api/reviews \
-  -H "Content-Type: application/json" \
-  -d '{
-    "videoId": 1,
-    "userId": 1,
-    "rating": 5,
-    "content": "좋은 영상입니다!"
-  }'
-```
-
-## 🎓 학습 내용
-
-본 프로젝트를 통해 다음 기술을 학습하고 적용했습니다:
-
-### Backend
-- ✅ Spring Boot 기반 RESTful API 개발
-- ✅ Spring Data JPA를 이용한 ORM
-- ✅ 계층형 아키텍처 설계 (Controller-Service-Repository)
-- ✅ DTO 패턴 적용
-- ✅ CORS 설정 및 보안
-- ✅ 세션 기반 인증
-
-### Frontend
-- ✅ Vue.js 3 Composition API
-- ✅ Vue Router를 이용한 SPA 구현
-- ✅ Axios를 이용한 비동기 HTTP 통신
-- ✅ Bootstrap 5를 이용한 반응형 UI
-- ✅ 컴포넌트 기반 설계
-
-### Database
-- ✅ MySQL 데이터베이스 설계
-- ✅ 테이블 관계 설정 (1:N, N:1)
-- ✅ 인덱스 최적화
-- ✅ 외래키 제약조건 및 Cascade
-
-### DevOps
-- ✅ Git 버전 관리
-- ✅ Maven 빌드 도구
-- ✅ 환경 설정 관리
-
-## 🔮 향후 개선 계획
-
-### Phase 1 - 보안 강화
-- [ ] JWT 토큰 기반 인증/인가
-- [ ] 비밀번호 암호화 (BCrypt)
-- [ ] HTTPS 적용
-
-### Phase 2 - 기능 확장
-- [ ] 파일 업로드 (프로필 이미지)
-- [ ] 페이징 처리
-- [ ] 검색 기능 고도화 (Elasticsearch)
-- [ ] 소셜 로그인 (Google, Kakao)
-
-### Phase 3 - 사용자 경험 개선
-- [ ] AI 기반 맞춤 영상 추천
-- [ ] 실시간 알림 (WebSocket)
-- [ ] 소셜 기능 (팔로우/팔로잉)
-- [ ] 댓글 및 좋아요 기능
-
-### Phase 4 - 성능 최적화
-- [ ] Redis 캐싱
-- [ ] CDN 적용
-- [ ] 이미지 최적화
-- [ ] 데이터베이스 쿼리 최적화
-
-### Phase 5 - 배포
-- [ ] Docker 컨테이너화
-- [ ] CI/CD 파이프라인 구축
-- [ ] AWS/Azure 클라우드 배포
-- [ ] 모니터링 시스템 구축
-
-## 👥 개발 팀
-
-**SSAFY D3 팀**
-
-### 역할 분담
-- **백엔드 개발**: Spring Boot API 개발, 데이터베이스 설계
-- **프론트엔드 개발**: Vue.js SPA 개발, UI/UX 디자인
-- **통합 및 테스트**: API 연동, 통합 테스트
-
-## 📄 라이선스
-
-이 프로젝트는 MIT 라이선스 하에 배포됩니다.
-
-## 📞 문의
-
-프로젝트에 대한 문의사항이 있으시면 이슈를 등록해주세요.
 
 ---
 
-**Made with ❤️ by SSAFY D3 Team**
+## 🗄 데이터베이스 스키마
+
+### ERD 요약
+
+```
+┌──────────────┐       ┌──────────────┐       ┌──────────────┐
+│    users     │       │    videos    │       │   reviews    │
+├──────────────┤       ├──────────────┤       ├──────────────┤
+│ id (PK)      │◄──┐   │ id (PK)      │◄──┐   │ id (PK)      │
+│ username     │   │   │ youtube_id   │   │   │ video_id (FK)│──►
+│ password     │   │   │ title        │   │   │ user_id (FK) │──►
+│ email        │   │   │ description  │   │   │ rating       │
+│ nickname     │   │   │ channel_name │   │   │ content      │
+│ height       │   │   │ thumbnail    │   │   │ created_at   │
+│ weight       │   │   │ part         │   │   └──────────────┘
+│ age          │   │   │ duration     │   │
+│ gender       │   │   │ view_count   │   │   ┌──────────────┐
+│ role         │   │   │ like_count   │   │   │  schedules   │
+│ created_at   │   │   │ user_id (FK) │   │   ├──────────────┤
+└──────────────┘   │   │ created_at   │   │   │ id (PK)      │
+        ▲          │   └──────────────┘   │   │ user_id (FK) │──►
+        │          │          ▲           │   │ date         │
+        │          │          │           │   │ exercise     │
+        │          │   ┌──────┴───────┐   │   │ body_part    │
+        │          │   │  wishlists   │   │   │ duration     │
+        │          │   ├──────────────┤   │   │ completed    │
+        │          └───│ user_id (FK) │   │   │ created_at   │
+        │              │ video_id (FK)│───┘   └──────────────┘
+        │              │ created_at   │
+        │              └──────────────┘       ┌──────────────┐
+        │                                      │    posts     │
+        │          ┌──────────────┐            ├──────────────┤
+        │          │    places    │            │ id (PK)      │
+        │          ├──────────────┤            │ user_id (FK) │──►
+        │          │ id (PK)      │            │ title        │
+        │          │ name         │            │ content      │
+        │          │ category     │            │ created_at   │
+        │          │ latitude     │            └──────────────┘
+        │          │ longitude    │                   ▲
+        │          │ address      │                   │
+        │          │ phone        │            ┌──────┴───────┐
+        │          │ created_at   │            │   comments   │
+        │          └──────────────┘            ├──────────────┤
+        │                                      │ id (PK)      │
+        └──────────────────────────────────────│ user_id (FK) │
+                                               │ post_id (FK) │
+                                               │ content      │
+                                               │ created_at   │
+                                               └──────────────┘
+```
+
+### 테이블 상세
+
+| 테이블 | 설명 | 주요 컬럼 |
+|--------|------|----------|
+| `users` | 회원 정보 | username, email, height, weight, role |
+| `videos` | 운동 영상 | youtube_id, title, part, view_count |
+| `reviews` | 영상 리뷰 | video_id, user_id, rating, content |
+| `schedules` | 운동 일정 | user_id, date, exercise, body_part, completed |
+| `wishlists` | 찜한 영상 | user_id, video_id |
+| `places` | 운동 시설 | name, category, latitude, longitude |
+| `posts` | 커뮤니티 게시글 | user_id, title, content |
+| `comments` | 댓글 | user_id, post_id, content |
+
+---
+
+## 🔑 외부 API 설정
+
+### 1. 네이버 클라우드 플랫폼 MAPS API
+
+**용도:** 지도 표시, Reverse Geocoding (좌표 → 주소 변환)
+
+**설정 방법:**
+1. [네이버 클라우드 플랫폼](https://console.naver.com) 접속
+2. **AI·NAVER API** → **NAVER Maps** 선택
+3. Application 생성 후 **Application Key** 발급
+4. 다음 API 활성화:
+   - ✅ Dynamic Map
+   - ✅ Reverse Geocoding
+5. Web 서비스 URL 등록: `http://localhost:5173`, `http://localhost:8080`
+
+**설정 위치:**
+- 프론트엔드: `Map.vue`의 `ncpKeyId` 값
+- 백엔드: `application.properties`의 `naver.maps.client.id`
+
+---
+
+### 2. 네이버 개발자 센터 검색 API
+
+**용도:** 지역 검색 (운동 시설 검색)
+
+**설정 방법:**
+1. [네이버 개발자 센터](https://developers.naver.com) 접속
+2. **애플리케이션 등록** → **검색 API** 선택
+3. **Client ID**와 **Client Secret** 발급
+4. 웹 서비스 URL 등록: `http://localhost:8080`
+
+**설정 위치:**
+```properties
+# application.properties
+naver.search.client.id=YOUR_CLIENT_ID
+naver.search.client.secret=YOUR_CLIENT_SECRET
+```
+
+---
+
+### 3. YouTube Data API v3
+
+**용도:** 운동 영상 검색
+
+**설정 방법:**
+1. [Google Cloud Console](https://console.cloud.google.com) 접속
+2. 프로젝트 생성 → **YouTube Data API v3** 활성화
+3. **API 키** 발급
+
+**설정 위치:**
+```properties
+# application.properties
+youtube.api.key=YOUR_API_KEY
+```
+
+---
+
+### 4. OpenAI GPT API (SSAFY GMS 게이트웨이)
+
+**용도:** AI 챗봇, 종합 분석 리포트
+
+**설정 위치:**
+```java
+// ChatGptService.java
+private static final String GMS_KEY = "YOUR_GMS_KEY";
+private static final String API_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions";
+```
+
+---
+
+## 🖼 화면 구성
+
+### 1. 메인 페이지 (`/`)
+- 서비스 소개 및 주요 기능 안내
+- 인기 운동 영상 미리보기
+- 빠른 메뉴 접근
+
+### 2. 영상 목록 (`/videos`)
+- 운동 영상 그리드 뷰
+- 부위별 필터링 (전신, 상체, 하체, 복부)
+- 검색 기능
+
+### 3. 영상 상세 (`/videos/:id`)
+- YouTube 영상 임베드 재생
+- 리뷰 목록 및 작성
+- 찜하기 기능
+
+### 4. 운동 스케줄 (`/schedule`)
+- 월간 캘린더 뷰
+- 일정 등록/수정/삭제
+- 완료 체크
+
+### 5. 운동 통계 (`/workout-stats`)
+- 신체 부위별 운동 부하 히트맵
+- 운동별 점유율 파이 차트
+- AI 종합 분석 리포트 (신체 밸런스 레이더 차트)
+
+### 6. 운동 시설 지도 (`/map`)
+- 네이버 지도 기반 시설 검색
+- 현재 위치 기반 검색
+- 마커 클릭 시 상세 정보
+
+### 7. 커뮤니티 (`/community`)
+- 게시글 목록
+- 게시글 작성/수정/삭제
+- 댓글 기능
+
+### 8. AI 챗봇 (플로팅 버튼)
+- 화면 우하단 🤖 아이콘
+- 실시간 대화형 인터페이스
+- 자연어 명령 처리
+
+---
+
+## 📄 라이선스
+
+이 프로젝트는 MIT 라이선스를 따릅니다.
+
+---
+
+## 👥 개발 팀
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/heojh922">
+        <img src="https://github.com/heojh922.png" width="120px;" alt="허진혁"/><br />
+        <sub><b>허진혁</b></sub>
+      </a><br />
+      <a href="https://github.com/heojh922">@heojh922</a><br />
+      <a href="mailto:heojh922@gmail.com">heojh922@gmail.com</a>
+    </td>
+    <td align="center">
+      <a href="https://github.com/jeongunun">
+        <img src="https://github.com/jeongunun.png" width="120px;" alt="석정운"/><br />
+        <sub><b>석정운</b></sub>
+      </a><br />
+      <a href="https://github.com/jeongunun">@jeongunun</a><br />
+      <a href="mailto:sjwa0927@naver.com">sjwa0927@naver.com</a>
+    </td>
+  </tr>
+</table>
+
+---
+
+**© 2025 SSAFIT Team. All Rights Reserved.**

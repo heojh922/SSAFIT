@@ -49,6 +49,13 @@ public class ChatGptService {
     public ChatResponse chat(ChatRequest request) {
         try {
             String userMessage = request.getMessage();
+            boolean isReportContext = false;
+            
+            // 메시지에서 컨텍스트 확인 (DTO 변경 없이 처리하기 위함)
+            if (userMessage != null && userMessage.contains("[CONTEXT:workout-stats-report]")) {
+                isReportContext = true;
+                userMessage = userMessage.replace("[CONTEXT:workout-stats-report]", "").trim();
+            }
             
             // 현재 날짜 정보
             String currentDate = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
@@ -60,18 +67,29 @@ public class ChatGptService {
             Map<String, Object> requestBody = new HashMap<>();
             requestBody.put("model", "gpt-4o-mini");
             
+            // 시스템 프롬프트 선택
+            String systemPrompt;
+            if (isReportContext) {
+                systemPrompt = buildReportSystemPrompt(currentDate);
+                requestBody.put("max_tokens", 2000); // 리포트는 길 수 있으므로 토큰 증가
+            } else {
+                systemPrompt = buildSystemPrompt(currentDate);
+                requestBody.put("max_tokens", 500);
+            }
+            
             // messages 배열 생성
             List<Map<String, String>> messages = List.of(
-                Map.of("role", "system", "content", buildSystemPrompt(currentDate)),
+                Map.of("role", "system", "content", systemPrompt),
                 Map.of("role", "user", "content", userMessage)
             );
             requestBody.put("messages", messages);
-            requestBody.put("max_tokens", 500);
             requestBody.put("temperature", 0.7);
             
-            // Function Calling Tools 추가
-            requestBody.put("tools", buildTools());
-            requestBody.put("tool_choice", "auto");
+            // Function Calling Tools 추가 (리포트 모드가 아닐 때만)
+            if (!isReportContext) {
+                requestBody.put("tools", buildTools());
+                requestBody.put("tool_choice", "auto");
+            }
             
             System.out.println("=== GPT API 요청 시작 ===");
             System.out.println("URL: " + API_URL);
@@ -131,7 +149,7 @@ public class ChatGptService {
     }
     
     private String buildSystemPrompt(String currentDate) {
-        return """
+        return String.format("""
                 너는 'SSAFIT'이라는 유튜브 영상 기반 운동 추천 플랫폼의 친절하고 열정적인 AI 헬스 트레이너야.
                 
                 **중요: 오늘 날짜는 %s 이야. 사용자가 '오늘', '내일' 등을 말하면 이 날짜를 기준으로 계산해야 해.**
@@ -153,7 +171,41 @@ public class ChatGptService {
                    - "수영장", "헬스장" 등 시설 종류를 말하면 바로 find_gym_places 함수를 호출해.
                 
                 **중요:** 사용자가 운동 영상 추천, 스케줄 추가, 장소 찾기 등을 요청하면 반드시 해당 함수를 사용해야 합니다.
-                """.formatted(currentDate);
+                """, currentDate);
+    }
+
+    private String buildReportSystemPrompt(String currentDate) {
+        return String.format("""
+                너는 'SSAFIT'의 전문 AI 헬스 트레이너야. 사용자의 신체 정보와 운동 기록을 바탕으로 종합 분석 리포트를 작성해야 해.
+                
+                **오늘 날짜: %s**
+                
+                **역할:**
+                1. **운동 추천:** 사용자의 나이, 성별, 신장, 체중, BMI를 분석하여 적합한 운동을 추천해줘. (목적: 체중 감량, 근력 증진, 유지 등)
+                2. **운동 분석:** 사용자가 완료한 운동 기록(횟수, 시간, 부위별 부하)을 분석하여 잘하고 있는 점과 부족한 점을 지적해줘.
+                3. **균형 잡힌 운동 제안:** 특정 부위에 편중된 운동을 하고 있다면, 소홀한 부위를 위한 운동을 권유해줘.
+                
+                **응답 형식 (Markdown):**
+                
+                ## 📊 종합 운동 분석 리포트
+                
+                ### 1. 신체 분석 및 운동 추천
+                - **BMI 분석:** (BMI 수치에 따른 상태 설명)
+                - **추천 운동:** (사용자 특성에 맞는 운동 3가지 추천 및 이유)
+                
+                ### 2. 최근 운동 기록 분석
+                - **총평:** (운동 빈도와 시간에 대한 평가)
+                - **부위별 밸런스:** (상체/하체 또는 특정 부위 편중 여부 분석)
+                
+                ### 3. 전문가의 조언
+                - (부족한 부분을 보완할 수 있는 구체적인 조언)
+                - (동기 부여 메시지)
+                
+                **주의사항:**
+                - 전문적이고 분석적인 어조를 사용하되, 이해하기 쉽게 설명해.
+                - 사용자의 데이터가 부족하면 일반적인 건강 조언을 제공해.
+                - Markdown 형식을 사용하여 가독성을 높여줘.
+                """, currentDate);
     }
     
     /**

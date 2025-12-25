@@ -22,8 +22,8 @@ public class ChatGptController {
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             System.err.println("ChatBot Controller 오류: " + e.getMessage());
-            return ResponseEntity.internalServerError()
-                    .body(new ChatResponse("오류가 발생했습니다: " + e.getMessage()));
+            // 500 에러 대신 200 OK로 에러 메시지를 반환하여 프론트엔드에서 처리하도록 함
+            return ResponseEntity.ok(new ChatResponse("오류가 발생했습니다: " + e.getMessage()));
         }
     }
     

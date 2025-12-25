@@ -1,11 +1,15 @@
 <template>
-  <div class="community-container">
+  <div class="container mt-4 community-container">
     <!-- 영상/커뮤니티 탭 -->
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div class="btn-group" role="group">
         <button type="button" class="btn btn-primary" style="opacity: 0.5;" @click="goToVideoList">영상</button>
         <button type="button" class="btn btn-primary">커뮤니티</button>
       </div>
+      <!-- 레이아웃 정렬을 위한 더미 요소 (VideoList와 동일한 너비 확보) -->
+      <button class="btn btn-success" style="visibility: hidden; pointer-events: none;">
+        ➕ 영상 추가
+      </button>
     </div>
 
     <div class="community-header">
@@ -61,6 +65,7 @@
 
 <script>
 import api from '../services/api'
+import { EXERCISES } from '../constants/exercises'
 
 export default {
   name: 'Community',
@@ -68,7 +73,7 @@ export default {
     return {
       posts: [],
       currentCategory: '전체',
-      categories: ['전체', '헬스', '요가', '수영', '축구', '필라테스', '농구', '태권도'],
+      categories: ['전체', ...EXERCISES],
       isLoading: false
     }
   },
@@ -125,9 +130,6 @@ export default {
 
 <style scoped>
 .community-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
   color: #fff;
 }
 

@@ -34,8 +34,8 @@
             <div class="icon-box bg-primary-light mb-4">
               <span class="fs-1">🎥</span>
             </div>
-            <h4 class="mb-3">운동 영상</h4>
-            <p class="text-sub mb-4">부위별, 난이도별 엄선된 유튜브 운동 영상을 큐레이션해드립니다.</p>
+            <h4 class="mb-3">영상</h4>
+            <p class="text-sub mb-4">다양한 운동 영상을 검색하고 추가해보세요.</p>
             <span class="link-arrow">바로가기 &rarr;</span>
           </div>
         </div>
@@ -46,8 +46,8 @@
             <div class="icon-box bg-success-light mb-4">
               <span class="fs-1">✍️</span>
             </div>
-            <h4 class="mb-3">생생 리뷰</h4>
-            <p class="text-sub mb-4">실제 유저들의 운동 후기와 꿀팁을 확인하고 공유해보세요.</p>
+            <h4 class="mb-3">리뷰</h4>
+            <p class="text-sub mb-4">실제 유저들의 운동 후기와 꿀팁을<br> 확인하고 공유해보세요.</p>
             <span class="link-arrow">바로가기 &rarr;</span>
           </div>
         </div>
@@ -70,8 +70,8 @@
             <div class="icon-box bg-info-light mb-4">
               <span class="fs-1">🗺️</span>
             </div>
-            <h4 class="mb-3">운동 지도</h4>
-            <p class="text-sub mb-4">내 위치 기반으로 가까운 헬스장과 필라테스 스튜디오를 찾아줍니다.</p>
+            <h4 class="mb-3">지도</h4>
+            <p class="text-sub mb-4">내 위치 기반으로 운동 장소를 찾아줍니다.</p>
             <span class="link-arrow">바로가기 &rarr;</span>
           </div>
         </div>
@@ -82,7 +82,7 @@
             <div class="icon-box bg-danger-light mb-4">
               <span class="fs-1">📅</span>
             </div>
-            <h4 class="mb-3">스케줄러</h4>
+            <h4 class="mb-3">스케줄</h4>
             <p class="text-sub mb-4">체계적인 운동 루틴을 계획하고 달성률을 체크하세요.</p>
             <span class="link-arrow">바로가기 &rarr;</span>
           </div>
@@ -94,8 +94,8 @@
             <div class="icon-box bg-purple-light mb-4">
               <span class="fs-1">📊</span>
             </div>
-            <h4 class="mb-3">분석 리포트</h4>
-            <p class="text-sub mb-4">주간/월간 운동 기록을 시각화된 차트로 분석해드립니다.</p>
+            <h4 class="mb-3">운동 기록</h4>
+            <p class="text-sub mb-4">운동 기록을 다양한 방법으로 분석해드립니다.</p>
             <span class="link-arrow">바로가기 &rarr;</span>
           </div>
         </div>

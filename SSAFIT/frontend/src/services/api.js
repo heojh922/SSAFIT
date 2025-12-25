@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_URL = 'http://localhost:8080/api'
+const API_URL = 'http://localhost:8088/api'
 
 // axios 인스턴스 생성 및 설정
 const apiClient = axios.create({

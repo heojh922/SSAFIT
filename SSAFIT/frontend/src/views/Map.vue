@@ -1,16 +1,22 @@
 <template>
-  <div class="map-container">
-    <h2>운동 장소 찾기</h2>
+  <div class="map-page-container container py-5">
+    <!-- Header Section -->
+    <div class="text-center mb-5">
+      <span class="badge rounded-pill bg-white text-primary mb-3 shadow-sm px-3 py-2 fw-bold">Location Finder</span>
+      <h1 class="display-5 fw-bold mb-3">내 주변 운동 장소 찾기</h1>
+      <p class="text-sub lead">원하는 지역과 운동 종목을 선택하여 최적의 장소를 찾아보세요.</p>
+    </div>
     
-    <!-- 필터 섹션 -->
-    <div class="filter-section mb-3">
-      <div class="row">
+    <!-- Filter Section -->
+    <div class="filter-card card border-0 shadow-sm mb-5 p-4">
+      <div class="row g-4 align-items-end">
         <!-- 지역 선택 -->
-        <div class="col-md-6 mb-3">
-          <label class="form-label">지역 선택</label>
-          <div class="d-flex gap-2">
-            <select v-model="selectedRegion" @change="onRegionChange" class="form-select flex-grow-1" :disabled="loadingLocation">
-              <option value="">전체</option>
+        <div class="col-md-5">
+          <label class="form-label fw-bold text-main mb-2">지역 선택</label>
+          <div class="input-group custom-input-group">
+            <span class="input-group-text bg-light border-0 ps-3"><span class="fs-5">📍</span></span>
+            <select v-model="selectedRegion" @change="onRegionChange" class="form-select border-0 bg-light py-3" :disabled="loadingLocation">
+              <option value="">전체 지역</option>
               <option value="서울특별시">서울특별시</option>
               <option value="부산광역시">부산광역시</option>
               <option value="대구광역시">대구광역시</option>
@@ -29,73 +35,99 @@
               <option value="경상남도">경상남도</option>
               <option value="제주특별자치도">제주특별자치도</option>
             </select>
-            <button 
+          </div>
+        </div>
+        
+        <!-- 운동 종류 선택 -->
+        <div class="col-md-5">
+          <label class="form-label fw-bold text-main mb-2">운동 종류</label>
+          <div class="input-group custom-input-group">
+            <span class="input-group-text bg-light border-0 ps-3"><span class="fs-5">💪</span></span>
+            <select v-model="selectedCategory" @change="searchPlaces" class="form-select border-0 bg-light py-3">
+              <option value="">전체 종목</option>
+              <option v-for="ex in allExercises" :key="ex" :value="ex">{{ ex }}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 현재 위치 버튼 -->
+        <div class="col-md-2">
+           <button 
               v-if="currentLocation" 
-              class="btn btn-outline-primary text-nowrap" 
+              class="btn btn-primary w-100 py-3 fw-bold shadow-sm" 
               type="button" 
               @click="useCurrentLocation"
               :disabled="loadingLocation">
               <span v-if="loadingLocation" class="spinner-border spinner-border-sm me-1"></span>
-              현재 위치 사용
+              <span v-else>🎯 내 위치</span>
             </button>
-          </div>
-          <small v-if="currentLocationAddress" class="text-muted">현재 위치: {{ currentLocationAddress }}</small>
         </div>
-        
-        <!-- 운동 종류 선택 -->
-        <div class="col-md-6 mb-3">
-          <label class="form-label">운동 종류 선택</label>
-          <select v-model="selectedCategory" @change="searchPlaces" class="form-select">
-            <option value="">전체</option>
-            <option v-for="ex in allExercises" :key="ex" :value="ex">{{ ex }}</option>
-          </select>
-        </div>
+      </div>
+      <div v-if="currentLocationAddress" class="mt-3 text-end">
+         <small class="text-primary fw-bold bg-primary-light px-3 py-1 rounded-pill">
+           현재 위치: {{ currentLocationAddress }}
+         </small>
       </div>
     </div>
     
     <!-- 지도 영역 -->
-    <div id="map" style="width:100%; height:500px;"></div>
+    <div class="map-wrapper shadow-md mb-5 position-relative">
+      <div id="map" style="width:100%; height:600px;"></div>
+      <div class="map-overlay-badge">
+        <span class="badge bg-dark text-white px-3 py-2 shadow">
+          <span class="me-1">👆</span> 지도에서 마커를 클릭하여 상세 정보를 확인하세요
+        </span>
+      </div>
+    </div>
     
     <!-- 로딩 상태 -->
-    <div v-if="loadingPlaces" class="text-center my-4">
-      <div class="spinner-border" role="status">
+    <div v-if="loadingPlaces" class="text-center my-5 py-5">
+      <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
         <span class="visually-hidden">Loading...</span>
       </div>
-      <p>장소 정보를 불러오는 중...</p>
+      <p class="mt-3 text-sub fw-bold">주변의 핫한 운동 장소를 찾고 있습니다...</p>
     </div>
     
     <!-- 장소 목록 -->
-    <div v-else class="places-list mt-4">
-      <h4>장소 목록 ({{ displayedPlaces.length }}개)</h4>
-      <div class="row">
-        <div v-for="place in displayedPlaces" :key="place.id || place.name" class="col-md-6 mb-3">
-          <div class="card" @click="focusPlace(place)" style="cursor: pointer;">
-            <div class="card-body">
-              <h5 class="card-title">{{ place.name }}</h5>
-              <p class="card-text">
-                <span class="badge bg-primary me-2">{{ place.category }}</span>
-                <br>
-                <small class="text-muted">{{ place.address }}</small>
-                <br>
-                <small v-if="place.description">{{ place.description }}</small>
-                <br>
-                <small><strong>운영시간:</strong> {{ place.operatingHours }}</small>
-                <br>
-                <small v-if="place.phone"><strong>전화:</strong> {{ place.phone }}</small>
-              </p>
+    <div v-else class="places-section">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0">검색 결과 <span class="text-primary">{{ displayedPlaces.length }}</span>곳</h3>
+      </div>
+      
+      <div class="row g-4">
+        <div v-for="place in displayedPlaces" :key="place.id || place.name" class="col-lg-4 col-md-6">
+          <div class="place-card h-100 p-4" @click="focusPlace(place)">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <span class="badge bg-primary-light text-primary px-3 py-2 rounded-pill fw-bold">{{ place.category }}</span>
+              <small class="text-muted" v-if="place.distance">{{ place.distance }}km</small>
             </div>
+            <h5 class="card-title fw-bold mb-2">{{ place.name }}</h5>
+            <p class="text-sub mb-3 small"><i class="bi bi-geo-alt me-1"></i>{{ place.address }}</p>
+            
+            <div class="place-info-box bg-light p-3 rounded-3 mb-3">
+              <div v-if="place.phone" class="mb-1 small">
+                <span class="fw-bold me-2">📞</span> {{ place.phone }}
+              </div>
+              <div class="small">
+                <span class="fw-bold me-2">⏰</span> {{ place.operatingHours }}
+              </div>
+            </div>
+            
+            <p v-if="place.description" class="text-sub small mb-0 text-truncate-2">
+              {{ place.description }}
+            </p>
           </div>
         </div>
       </div>
       
       <!-- 페이징 버튼 -->
-      <div v-if="hasMorePages" class="text-center mt-3">
+      <div v-if="hasMorePages" class="text-center mt-5">
         <button 
-          class="btn btn-primary" 
+          class="btn btn-outline-primary btn-lg px-5 rounded-pill fw-bold" 
           @click="loadMorePlaces"
           :disabled="loadingPlaces">
           <span v-if="loadingPlaces" class="spinner-border spinner-border-sm me-1"></span>
-          더 보기 (페이지 {{ currentPage + 1 }})
+          더 보기
         </button>
       </div>
     </div>
@@ -644,25 +676,75 @@ export default {
 </script>
 
 <style scoped>
-.map-container {
-  padding: 20px;
+.map-page-container {
+  max-width: 1200px;
 }
 
-.filter-section .row {
-  max-width: 800px;
+.text-main {
+  color: var(--text-main);
 }
 
-#map {
-  border: 1px solid #ddd;
-  border-radius: 8px;
+.text-sub {
+  color: var(--text-sub);
 }
 
-.card {
-  transition: transform 0.2s;
+.bg-primary-light {
+  background-color: var(--primary-light) !important;
 }
 
-.card:hover {
+.custom-input-group {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px #eee;
+}
+
+.custom-input-group:focus-within {
+  box-shadow: inset 0 0 0 1px var(--primary-color);
+}
+
+.filter-card {
+  border-radius: 20px;
+  background: #fff;
+}
+
+.map-wrapper {
+  border-radius: 20px;
+  overflow: hidden;
+  border: 4px solid #fff;
+}
+
+.map-overlay-badge {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+}
+
+.place-card {
+  background: #fff;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.place-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary-light);
+}
+
+.text-truncate-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Spinner Color Override */
+.spinner-border.text-primary {
+  color: var(--primary-color) !important;
 }
 </style>

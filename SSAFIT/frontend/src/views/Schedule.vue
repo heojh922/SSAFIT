@@ -1,78 +1,105 @@
 <template>
-  <div class="container mt-4">
-    <h2 class="mb-4">운동 스케줄</h2>
-    
+  <div class="schedule-page-container container py-5">
+    <!-- Header Section -->
+    <div class="text-center mb-5">
+      <span class="badge rounded-pill bg-white text-primary mb-3 shadow-sm px-3 py-2 fw-bold">My Workout Plan</span>
+      <h1 class="display-5 fw-bold mb-3">나만의 운동 스케줄</h1>
+      <p class="text-sub lead">체계적인 계획으로 건강한 습관을 만들어보세요.</p>
+    </div>
+
     <!-- 달력 -->
-    <div class="card mb-4">
-      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-        <button class="btn btn-light btn-sm" @click="previousMonth">&lt; 이전</button>
-        <h5 class="mb-0">{{ currentYear }}년 {{ currentMonth }}월</h5>
-        <button class="btn btn-light btn-sm" @click="nextMonth">다음 &gt;</button>
+    <div class="calendar-card card border-0 shadow-sm mb-5">
+      <div class="card-header bg-white border-0 py-4 px-4 d-flex justify-content-between align-items-center">
+        <button class="btn btn-light btn-circle shadow-sm" @click="previousMonth">
+          <i class="bi bi-chevron-left">&lt;</i>
+        </button>
+        <h3 class="mb-0 fw-bold text-main">{{ currentYear }}년 {{ currentMonth }}월</h3>
+        <button class="btn btn-light btn-circle shadow-sm" @click="nextMonth">
+          <i class="bi bi-chevron-right">&gt;</i>
+        </button>
       </div>
-      <div class="card-body p-0">
-        <table class="table table-bordered mb-0 calendar-table">
-          <thead>
-            <tr>
-              <th class="text-center">일</th>
-              <th class="text-center">월</th>
-              <th class="text-center">화</th>
-              <th class="text-center">수</th>
-              <th class="text-center">목</th>
-              <th class="text-center">금</th>
-              <th class="text-center">토</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="week in calendar" :key="week[0]?.date">
-              <td v-for="day in week" :key="day?.date" 
-                  class="calendar-day"
-                  :class="{ 'other-month': day?.isOtherMonth, 'today': day?.isToday, 'has-schedule': day?.hasSchedule }"
-                  @click="selectDate(day)">
-                <div class="day-number">{{ day?.day }}</div>
-                <div v-if="day?.schedules?.length > 0" class="schedules">
-                  <div v-for="schedule in day.schedules.slice(0, 3)" :key="schedule.id" 
-                       class="schedule-item">
-                    <div class="d-flex justify-content-between align-items-center gap-2">
-                      <small class="schedule-text" @click.stop="openDetailModal(schedule)">
-                        {{ schedule.exercise }} ({{ schedule.bodyPart }})
-                      </small>
-                      <div class="checkbox-wrapper" @click.stop="toggleComplete(schedule.id)">
-                        <input type="checkbox" 
-                               :checked="schedule.completed"
-                               class="form-check-input schedule-checkbox"
-                               :title="schedule.completed ? '완료' : '예정'"
-                               readonly>
+      <div class="card-body p-4">
+        <div class="table-responsive">
+          <table class="table table-bordered mb-0 calendar-table">
+            <thead>
+              <tr class="text-center">
+                <th class="text-danger py-3">일</th>
+                <th class="py-3">월</th>
+                <th class="py-3">화</th>
+                <th class="py-3">수</th>
+                <th class="py-3">목</th>
+                <th class="py-3">금</th>
+                <th class="text-primary py-3">토</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="week in calendar" :key="week[0]?.date">
+                <td v-for="day in week" :key="day?.date" 
+                    class="calendar-day"
+                    :class="{ 
+                      'other-month': day?.isOtherMonth, 
+                      'today': day?.isToday, 
+                      'has-schedule': day?.hasSchedule 
+                    }"
+                    @click="selectDate(day)">
+                  <div class="day-header d-flex justify-content-between align-items-start">
+                    <span class="day-number" :class="{ 'text-danger': day?.dayOfWeek === 0, 'text-primary': day?.dayOfWeek === 6 }">
+                      {{ day?.day }}
+                    </span>
+                    <span v-if="day?.isToday" class="badge bg-primary rounded-pill today-badge">Today</span>
+                  </div>
+                  
+                  <div v-if="day?.schedules?.length > 0" class="schedules mt-2">
+                    <div v-for="schedule in day.schedules.slice(0, 3)" :key="schedule.id" 
+                         class="schedule-item mb-1"
+                         :class="{ 'completed': schedule.completed }"
+                         @click.stop="openDetailModal(schedule)">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span class="schedule-text text-truncate">
+                          {{ schedule.exercise }}
+                        </span>
+                        <div class="checkbox-wrapper" @click.stop="toggleComplete(schedule.id)">
+                          <input type="checkbox" 
+                                 :checked="schedule.completed"
+                                 class="form-check-input schedule-checkbox"
+                                 readonly>
+                        </div>
                       </div>
                     </div>
+                    <div v-if="day.schedules.length > 3" class="more-schedules text-center text-muted small">
+                      +{{ day.schedules.length - 3 }} more
+                    </div>
                   </div>
-                  <small v-if="day.schedules.length > 3" class="text-muted">+{{ day.schedules.length - 3 }}개 더</small>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
     <!-- 스케줄 추가 모달 -->
-    <div v-if="showAddModal" class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">운동 스케줄 추가 - {{ selectedDateStr }}</h5>
+    <div v-if="showAddModal" class="modal-backdrop-custom">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+          <div class="modal-header border-0 p-5 pb-0">
+            <h5 class="modal-title fw-bold">💪 운동 스케줄 추가</h5>
             <button type="button" class="btn-close" @click="closeAddModal"></button>
           </div>
-          <div class="modal-body">
-            <div class="mb-3">
-              <label class="form-label">운동</label>
-              <select v-model="newSchedule.exercise" class="form-select">
+          <div class="modal-body p-5">
+            <p class="text-muted mb-4">{{ selectedDateStr }}의 계획을 세워보세요.</p>
+            
+            <div class="mb-4">
+              <label class="form-label fw-bold">운동 종목</label>
+              <select v-model="newSchedule.exercise" class="form-select form-select-lg bg-light border-0">
                 <option value="">선택하세요</option>
                 <option v-for="ex in allExercises" :key="ex" :value="ex">{{ ex }}</option>
               </select>
             </div>
-            <div class="mb-3">
-              <label class="form-label">운동 부위</label>
-              <select v-model="newSchedule.bodyPart" class="form-select">
+            
+            <div class="mb-4">
+              <label class="form-label fw-bold">운동 부위</label>
+              <select v-model="newSchedule.bodyPart" class="form-select form-select-lg bg-light border-0">
                 <option value="">선택하세요</option>
                 <option disabled>----------</option>
                 <option value="전신">전신</option>
@@ -87,52 +114,38 @@
                 <option value="등">등</option>
                 <option value="다리">다리</option>
               </select>
+            </div>
           </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-primary" @click="addSchedule">추가</button>
-          <button type="button" class="btn btn-secondary" @click="closeAddModal">취소</button>
+          <div class="modal-footer border-0 pt-0 px-5 pb-5 justify-content-end gap-2">
+            <button type="button" class="btn btn-primary btn-lg rounded-3 px-4" @click="addSchedule">추가</button>
+            <button type="button" class="btn btn-light btn-lg rounded-3 px-4" @click="closeAddModal">취소</button>
+          </div>
         </div>
       </div>
     </div>
-  </div>    <!-- 스케줄 상세/수정 모달 -->
-    <div v-if="showDetailModal" class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-      <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">운동 상세 기록</h5>
+
+    <!-- 스케줄 상세/수정 모달 -->
+    <div v-if="showDetailModal" class="modal-backdrop-custom">
+      <div class="modal-dialog modal-dialog-centered custom-modal-width">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+          <div class="modal-header border-0 p-5 pb-0">
+            <h5 class="modal-title fw-bold">📝 스케줄 상세</h5>
             <button type="button" class="btn-close" @click="closeDetailModal"></button>
           </div>
-          <div class="modal-body">
-            <div class="mb-3">
-              <label class="form-label fw-bold">날짜</label>
-              <p class="form-control-plaintext">{{ formatScheduleDate(selectedSchedule?.date) }}</p>
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-bold">상태</label>
-              <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" v-model="selectedSchedule.completed" id="completedSwitch">
-                <label class="form-check-label" for="completedSwitch">
-                  {{ selectedSchedule.completed ? '완료' : '예정' }}
-                </label>
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-bold">운동</label>
-              <select v-model="selectedSchedule.exercise" class="form-select">
-                <option value="">선택하세요</option>
+          <div class="modal-body p-5">
+            <div class="mb-4">
+              <label class="form-label fw-bold">운동 종목</label>
+              <select v-model="selectedSchedule.exercise" class="form-select form-select-lg bg-light border-0">
                 <option v-for="ex in allExercises" :key="ex" :value="ex">{{ ex }}</option>
               </select>
             </div>
-            <div class="mb-3">
+            
+            <div class="mb-4">
               <label class="form-label fw-bold">운동 부위</label>
-              <select v-model="selectedSchedule.bodyPart" class="form-select">
-                <option value="">선택하세요</option>
-                <option disabled>----------</option>
+              <select v-model="selectedSchedule.bodyPart" class="form-select form-select-lg bg-light border-0">
                 <option value="전신">전신</option>
                 <option value="상체">상체</option>
                 <option value="하체">하체</option>
-                <option disabled>----------</option>
                 <option value="어깨">어깨</option>
                 <option value="팔">팔</option>
                 <option value="가슴">가슴</option>
@@ -142,9 +155,10 @@
                 <option value="다리">다리</option>
               </select>
             </div>
-            <div class="mb-3">
+
+            <div class="mb-4">
               <label class="form-label fw-bold">운동 시간</label>
-              <select v-model="selectedSchedule.duration" class="form-select" @change="handleDurationChange">
+              <select v-model="selectedSchedule.duration" class="form-select form-select-lg bg-light border-0" @change="handleDurationChange">
                 <option :value="null">없음</option>
                 <option :value="0">0분</option>
                 <option :value="10">10분</option>
@@ -161,18 +175,37 @@
                 <option :value="120">120분</option>
                 <option value="custom">직접입력</option>
               </select>
-              <input v-if="showCustomDuration" v-model="customDurationInput" type="number" class="form-control mt-2" 
+              <input v-if="showCustomDuration" v-model="customDurationInput" type="number" class="form-control form-control-lg mt-2 bg-light border-0" 
                      placeholder="운동 시간 (분)을 입력하세요" min="0">
             </div>
-            <div class="mb-3">
+
+            <div class="mb-4">
               <label class="form-label fw-bold">상세 기록</label>
-              <textarea v-model="selectedSchedule.detail" class="form-control" rows="10" 
+              <textarea v-model="selectedSchedule.detail" class="form-control bg-light border-0" rows="5" 
                         placeholder="운동 강도, 세트 수, 느낀 점 등을 자유롭게 기록하세요..."></textarea>
             </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-bold">상태</label>
+              <div class="d-flex gap-2">
+                <button 
+                  class="btn flex-grow-1 py-2" 
+                  :class="selectedSchedule.completed ? 'btn-success' : 'btn-outline-secondary'"
+                  @click="selectedSchedule.completed = true">
+                  완료
+                </button>
+                <button 
+                  class="btn flex-grow-1 py-2" 
+                  :class="!selectedSchedule.completed ? 'btn-warning' : 'btn-outline-secondary'"
+                  @click="selectedSchedule.completed = false">
+                  예정
+                </button>
+              </div>
+            </div>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-primary" @click="updateSchedule">저장</button>
-            <button type="button" class="btn btn-danger" @click="deleteSchedule">삭제</button>
+          <div class="modal-footer border-0 pt-0 px-5 pb-5 justify-content-end gap-2">
+            <button type="button" class="btn btn-primary btn-lg rounded-3 px-4" @click="updateSchedule">저장</button>
+            <button type="button" class="btn btn-danger btn-lg rounded-3 px-4" @click="deleteSchedule">삭제</button>
           </div>
         </div>
       </div>
@@ -488,16 +521,45 @@ export default {
 </script>
 
 <style scoped>
+.schedule-page-container {
+  max-width: 1200px;
+}
+
+.text-main {
+  color: var(--text-main);
+}
+
+.text-sub {
+  color: var(--text-sub);
+}
+
+.btn-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.btn-circle:hover {
+  background-color: var(--primary-color);
+  color: white;
+  transform: translateY(-2px);
+}
+
 .calendar-table {
   table-layout: fixed;
 }
 
 .calendar-day {
-  height: 120px;
+  height: 140px;
   vertical-align: top;
   cursor: pointer;
-  padding: 5px;
-  position: relative;
+  padding: 8px;
+  transition: background-color 0.2s;
 }
 
 .calendar-day:hover {
@@ -505,72 +567,135 @@ export default {
 }
 
 .calendar-day.other-month {
-  background-color: #f5f5f5;
-  color: #999;
+  opacity: 0.4;
+  background-color: #fcfcfc;
 }
 
 .calendar-day.today {
-  background-color: #e3f2fd;
-}
-
-.calendar-day.has-schedule {
-  background-color: #fff3cd;
+  background-color: rgba(var(--primary-rgb), 0.05);
+  border: 1px solid rgba(var(--primary-rgb), 0.2);
 }
 
 .day-number {
-  font-weight: bold;
-  margin-bottom: 5px;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-main);
 }
 
-.schedules {
-  font-size: 0.85rem;
+.today-badge {
+  font-size: 0.7rem;
+  padding: 4px 8px;
 }
 
 .schedule-item {
-  background-color: #d1ecf1;
-  border-left: 3px solid #0dcaf0;
-  padding: 2px 5px;
-  margin-bottom: 2px;
-  border-radius: 3px;
+  background-color: white;
+  border: 1px solid #e9ecef;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all 0.2s;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+
+.schedule-item:hover {
+  border-color: var(--primary-color);
+  transform: translateX(2px);
+}
+
+.schedule-item.completed {
+  background-color: #f8f9fa;
+  opacity: 0.7;
+}
+
+.schedule-item.completed .schedule-text {
+  text-decoration: line-through;
+  color: #adb5bd;
 }
 
 .schedule-text {
-  flex: 1;
-  cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 3px;
-  transition: background-color 0.2s;
-}
-
-.schedule-text:hover {
-  background-color: rgba(0, 123, 255, 0.15);
-  text-decoration: underline;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  font-weight: 500;
 }
 
 .checkbox-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 6px;
-  border-radius: 4px;
+  padding: 6px;
   cursor: pointer;
-  transition: background-color 0.2s;
-  min-width: 24px;
+  border-radius: 50%;
+  transition: all 0.2s;
+  margin-left: 4px;
 }
 
 .checkbox-wrapper:hover {
-  background-color: rgba(255, 193, 7, 0.3);
+  background-color: rgba(0, 0, 0, 0.1);
+  transform: scale(1.1);
 }
 
 .schedule-checkbox {
-  margin: 0;
-  cursor: pointer;
-  pointer-events: none;
   width: 16px;
   height: 16px;
+  cursor: pointer;
+  border-color: #dee2e6;
 }
 
-.modal {
-  display: block;
+.schedule-checkbox:checked {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.modal-backdrop-custom {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  border: none;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.custom-modal-width {
+  max-width: 1000px;
+  width: 90%;
+}
+
+.form-select, .form-control {
+  border-radius: 8px;
+}
+
+.form-select:focus, .form-control:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 0.25rem rgba(var(--primary-rgb), 0.25);
+}
+
+/* 반응형 조정 */
+@media (max-width: 768px) {
+  .calendar-day {
+    height: 100px;
+    padding: 4px;
+  }
+  
+  .day-number {
+    font-size: 0.9rem;
+  }
+  
+  .schedule-text {
+    font-size: 0.75rem;
+  }
+  
+  .today-badge {
+    display: none;
+  }
 }
 </style>
